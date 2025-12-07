@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test JavaScript Utilities</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container" style="padding-top: 80px;">
+    <div class="card">
+      <h1 style="margin-bottom: 24px;">JavaScript Utilities Test</h1>
+      
+      <h2 style="margin-top: 32px; margin-bottom: 16px;">Toast Notifications</h2>
+      <div class="toolbar">
+        <button class="btn success" onclick="showToast('Operation completed successfully!', 'success')">Success Toast</button>
+        <button class="btn danger" onclick="showToast('An error occurred!', 'error')">Error Toast</button>
+        <button class="btn" style="background: #f59e0b;" onclick="showToast('Warning: Please check your input', 'warning')">Warning Toast</button>
+        <button class="btn" onclick="showToast('This is an info message', 'info')">Info Toast</button>
+        <button class="btn secondary" onclick="testToastStacking()">Test Stacking (3 toasts)</button>
+      </div>
+
+      <h2 style="margin-top: 32px; margin-bottom: 16px;">Confirmation Dialog</h2>
+      <div class="toolbar">
+        <button class="btn danger" onclick="testConfirmDialog()">Delete Item</button>
+      </div>
+
+      <h2 style="margin-top: 32px; margin-bottom: 16px;">Loading States</h2>
+      <div class="toolbar">
+        <button class="btn" id="loadingBtn" onclick="testLoadingState(this)">Click to Load</button>
+        <button class="btn success" id="asyncBtn" onclick="testAsyncOperation(this)">Async Operation</button>
+      </div>
+
+      <div id="result" style="margin-top: 24px; padding: 16px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; display: none;">
+        <strong>Result:</strong> <span id="resultText"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/ui.js"></script>
+  <script>
+    // Render navigation
+    renderNav();
+
+    // Test toast stacking
+    function testToastStacking() {
+      showToast('First notification', 'info');
+      setTimeout(() => showToast('Second notification', 'success'), 500);
+      setTimeout(() => showToast('Third notification', 'warning'), 1000);
+    }
+
+    // Test confirmation dialog
+    function testConfirmDialog() {
+      showConfirmDialog(
+        'Are you sure you want to delete this item? This action cannot be undone.',
+        () => {
+          showToast('Item deleted successfully', 'success');
+          showResult('User confirmed deletion');
+        },
+        () => {
+          showToast('Deletion cancelled', 'info');
+          showResult('User cancelled deletion');
+        }
+      );
+    }
+
+    // Test loading state
+    function testLoadingState(button) {
+      setButtonLoading(button, true);
+      setTimeout(() => {
+        setButtonLoading(button, false);
+        showToast('Loading complete!', 'success');
+        showResult('Loading state test completed');
+      }, 2000);
+    }
+
+    // Test async operation with withLoading helper
+    async function testAsyncOperation(button) {
+      await withLoading(button, async () => {
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        showToast('Async operation completed!', 'success');
+        showResult('Async operation with withLoading helper completed');
+      });
+    }
+
+    // Show result
+    function showResult(text) {
+      const resultDiv = document.getElementById('result');
+      const resultText = document.getElementById('resultText');
+      resultText.textContent = text;
+      resultDiv.style.display = 'block';
+      setTimeout(() => {
+        resultDiv.style.display = 'none';
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customers</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+    <style>
+      .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      @media (max-width: 1024px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 640px) { .cols-4 { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <script>renderNav()</script>
+    <div class="container">
+      <!-- Page Header with Icon and Breadcrumb -->
+      <div class="page-header">
+        <nav class="breadcrumb">
+          <a href="/static/dashboard.html" class="breadcrumb-link">Dashboard</a>
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-current">Customers</span>
+        </nav>
+        <div class="page-title-section">
+          <div class="page-icon">
+            <img src="/static/img/icons/customers.svg" alt="Customers">
+          </div>
+          <div>
+            <h1 class="page-title">Customers</h1>
+            <p class="page-subtitle">Manage customers and phone numbers</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="card" style="margin-bottom: var(--space-lg); background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));">
+        <h3 style="margin-bottom: var(--space-md);">Search Customers</h3>
+        <div class="grid cols-4">
+          <div class="form-group">
+            <label for="searchCustName">Customer Name</label>
+            <input id="searchCustName" type="text" placeholder="e.g., Rahul, Priya">
+          </div>
+          <div class="form-group">
+            <label for="searchCity">City</label>
+            <input id="searchCity" type="text" placeholder="e.g., Bengaluru, Mumbai">
+          </div>
+          <div class="form-group">
+            <label for="searchState">State</label>
+            <input id="searchState" type="text" placeholder="e.g., Karnataka, Maharashtra">
+          </div>
+          <div class="form-group">
+            <label for="searchPhone">Phone Number</label>
+            <input id="searchPhone" type="text" placeholder="e.g., 9876543210">
+          </div>
+        </div>
+        <div style="display: flex; gap: var(--space-md); margin-top: var(--space-md);">
+          <button class="btn" onclick="searchCustomers()">Search</button>
+          <button class="btn secondary" onclick="clearCustomerSearch()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Create / Update Form Card -->
+      <div class="card form-card">
+        <h3>Create / Update Customer</h3>
+        <div class="form-group">
+          <label for="cid">Customer ID (for update only)</label>
+          <input id="cid" placeholder="Leave empty for new customer" type="number">
+        </div>
+        <div class="form-group">
+          <label for="cname" class="required">Customer Name</label>
+          <input id="cname" placeholder="e.g., John Doe">
+        </div>
+        
+        <!-- Address Fields Group -->
+        <div style="margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--border);">
+          <h4 style="margin: 0 0 var(--space-md) 0; color: var(--text-secondary); font-size: var(--font-size-base);">Address Information</h4>
+          <div class="form-group">
+            <label for="cstreet">Street Address</label>
+            <input id="cstreet" placeholder="e.g., 123 Main Street">
+          </div>
+          <div class="grid cols-3">
+            <div class="form-group">
+              <label for="ccity">City</label>
+              <input id="ccity" placeholder="e.g., New York">
+            </div>
+            <div class="form-group">
+              <label for="cstate">State</label>
+              <input id="cstate" placeholder="e.g., NY">
+            </div>
+            <div class="form-group">
+              <label for="czip">ZIP Code</label>
+              <input id="czip" placeholder="e.g., 10001">
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button class="btn" onclick="createCustomer()">Create Customer</button>
+          <button class="btn secondary" onclick="updateCustomer()">Update Customer</button>
+        </div>
+      </div>
+
+      <!-- Customers Table Card -->
+      <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: var(--space-lg);">All Customers</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Phone Numbers</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <!-- Table rows will be populated by JavaScript -->
+            </tbody>
+          </table>
+          <div id="emptyState" class="table-empty" style="display: none;">
+            <div class="table-empty-icon">👥</div>
+            <div class="table-empty-text">No customers found</div>
+            <div class="table-empty-subtext">Create your first customer using the form above</div>
+          </div>
+        </div>
+      </div>
+
+    <script>
+      const token = sessionStorage.getItem('auth');
+      if (!token) { window.location.href = '/static/login.html'; }
+
+      async function loadCustomers() {
+        const res = await fetch('/api/customers', { headers: { 'Authorization': 'Basic ' + token } });
+        const data = await res.json();
+        const tb = document.getElementById('tbody');
+        const emptyState = document.getElementById('emptyState');
+        tb.innerHTML = '';
+        
+        if (data.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        for (const c of data) {
+          const phones = await fetch(`/api/customers/${c.customerId}/phones`, { headers: { 'Authorization': 'Basic ' + token } }).then(r => r.json());
+          const tr = document.createElement('tr');
+          
+          // Format address with proper line breaks
+          const addressParts = [];
+          if (c.street) addressParts.push(c.street);
+          if (c.city || c.state || c.zip) {
+            const cityStateZip = [c.city, c.state, c.zip].filter(Boolean).join(', ');
+            if (cityStateZip) addressParts.push(cityStateZip);
+          }
+          const addr = addressParts.length > 0 ? addressParts.join('<br>') : '<span class="text-muted">No address</span>';
+          
+          // Format phone numbers with better display
+          const phoneDisplay = phones.length > 0 
+            ? phones.map(p => `<span class="badge secondary">${p}</span>`).join(' ')
+            : '<span class="text-muted">No phones</span>';
+          
+          const esc = str => String(str||'').replaceAll("'", "&#39;");
+          tr.innerHTML = `
+            <td><strong>${c.customerId}</strong></td>
+            <td><strong>${c.name}</strong></td>
+            <td>${addr}</td>
+            <td>${phoneDisplay}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-sm secondary" onclick="fill(${c.customerId}, '${esc(c.name)}', '${esc(c.street)}', '${esc(c.city)}', '${esc(c.state)}', '${esc(c.zip)}')">Edit</button>
+                <button class="btn btn-sm danger" onclick="confirmDelete(${c.customerId})">Delete</button>
+                <button class="btn btn-sm" onclick="addPhone(${c.customerId})">Add Phone</button>
+              </div>
+            </td>`;
+          tb.appendChild(tr);
+        }
+      }
+
+      async function createCustomer() {
+        const nameInput = document.getElementById('cname');
+        if (!nameInput.value.trim()) {
+          showToast('Customer name is required', 'error');
+          nameInput.focus();
+          return;
+        }
+        
+        const idVal = Number(document.getElementById('cid').value);
+        const body = {
+          customerId: Number.isFinite(idVal) && idVal > 0 ? idVal : null,
+          name: nameInput.value,
+          street: document.getElementById('cstreet').value,
+          city: document.getElementById('ccity').value,
+          state: document.getElementById('cstate').value,
+          zip: document.getElementById('czip').value
+        };
+        
+        const res = await fetch('/api/customers', { method: 'POST', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { 
+          showToast('Customer created successfully','success'); 
+          clearForm();
+          loadCustomers(); 
+        } else { 
+          showToast('Create failed: ' + (await res.text()), 'error'); 
+        }
+      }
+
+      async function updateCustomer() {
+        const id = document.getElementById('cid').value;
+        if (!id) {
+          showToast('Please select a customer to update', 'warning');
+          return;
+        }
+        
+        const nameInput = document.getElementById('cname');
+        if (!nameInput.value.trim()) {
+          showToast('Customer name is required', 'error');
+          nameInput.focus();
+          return;
+        }
+        
+        const body = {
+          name: nameInput.value,
+          street: document.getElementById('cstreet').value,
+          city: document.getElementById('ccity').value,
+          state: document.getElementById('cstate').value,
+          zip: document.getElementById('czip').value
+        };
+        
+        const res = await fetch(`/api/customers/${id}`, { method: 'PUT', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { 
+          showToast('Customer updated successfully','success'); 
+          clearForm();
+          loadCustomers(); 
+        } else { 
+          showToast('Update failed: ' + (await res.text()), 'error'); 
+        }
+      }
+      
+      function clearForm() {
+        document.getElementById('cid').value = '';
+        document.getElementById('cname').value = '';
+        document.getElementById('cstreet').value = '';
+        document.getElementById('ccity').value = '';
+        document.getElementById('cstate').value = '';
+        document.getElementById('czip').value = '';
+      }
+
+      async function confirmDelete(id) {
+        if (!confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
+          return;
+        }
+        await del(id);
+      }
+
+      async function del(id) {
+        const res = await fetch(`/api/customers/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Basic ' + token } });
+        if (res.status === 204) { showToast('Customer deleted','success'); loadCustomers(); } else { showToast('Delete failed','error'); }
+      }
+
+      async function addPhone(id) {
+        const phone = prompt('Enter phone number:');
+        if (!phone) return;
+        const res = await fetch(`/api/customers/${id}/phones`, { method: 'POST', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(phone) });
+        if (res.status === 204) { showToast('Phone added','success'); loadCustomers(); } else { showToast('Add phone failed','error'); }
+      }
+
+      function fill(id, name, street, city, state, zip) {
+        document.getElementById('cid').value = id;
+        document.getElementById('cname').value = name;
+        document.getElementById('cstreet').value = street || '';
+        document.getElementById('ccity').value = city || '';
+        document.getElementById('cstate').value = state || '';
+        document.getElementById('czip').value = zip || '';
+      }
+
+      async function searchCustomers() {
+        const name = document.getElementById('searchCustName').value.trim();
+        const city = document.getElementById('searchCity').value.trim();
+        const state = document.getElementById('searchState').value.trim();
+        const phone = document.getElementById('searchPhone').value.trim();
+        
+        if (!name && !city && !state && !phone) {
+          showToast('Please enter at least one search criteria', 'warning');
+          return;
+        }
+        
+        const params = new URLSearchParams();
+        if (name) params.append('name', name);
+        if (city) params.append('city', city);
+        if (state) params.append('state', state);
+        if (phone) params.append('phone', phone);
+        
+        try {
+          const res = await fetch(`/api/customers/search?${params.toString()}`, { 
+            headers: { 'Authorization': 'Basic ' + token } 
+          });
+          const data = await res.json();
+          
+          // Render the filtered results
+          await renderCustomers(data);
+          showToast(`Found ${data.length} customer(s)`, 'success');
+        } catch (error) {
+          showToast('Search failed', 'error');
+          console.error('Search error:', error);
+        }
+      }
+      
+      function clearCustomerSearch() {
+        document.getElementById('searchCustName').value = '';
+        document.getElementById('searchCity').value = '';
+        document.getElementById('searchState').value = '';
+        document.getElementById('searchPhone').value = '';
+        loadCustomers();
+        showToast('Search cleared', 'success');
+      }
+      
+      async function renderCustomers(data) {
+        const tb = document.getElementById('tbody');
+        const emptyState = document.getElementById('emptyState');
+        tb.innerHTML = '';
+        
+        if (data.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        for (const c of data) {
+          const phones = await fetch(`/api/customers/${c.customerId}/phones`, { headers: { 'Authorization': 'Basic ' + token } }).then(r => r.json());
+          const tr = document.createElement('tr');
+          
+          // Format address with proper line breaks
+          const addressParts = [];
+          if (c.street) addressParts.push(c.street);
+          if (c.city || c.state || c.zip) {
+            const cityStateZip = [c.city, c.state, c.zip].filter(Boolean).join(', ');
+            if (cityStateZip) addressParts.push(cityStateZip);
+          }
+          const addr = addressParts.length > 0 ? addressParts.join('<br>') : '<span class="text-muted">No address</span>';
+          
+          // Format phone numbers with better display
+          const phoneDisplay = phones.length > 0 
+            ? phones.map(p => `<span class="badge secondary">${p}</span>`).join(' ')
+            : '<span class="text-muted">No phones</span>';
+          
+          const esc = str => String(str||'').replaceAll("'", "&#39;");
+          tr.innerHTML = `
+            <td><strong>${c.customerId}</strong></td>
+            <td><strong>${c.name}</strong></td>
+            <td>${addr}</td>
+            <td>${phoneDisplay}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-sm secondary" onclick="fill(${c.customerId}, '${esc(c.name)}', '${esc(c.street)}', '${esc(c.city)}', '${esc(c.state)}', '${esc(c.zip)}')">Edit</button>
+                <button class="btn btn-sm danger" onclick="confirmDelete(${c.customerId})">Delete</button>
+                <button class="btn btn-sm" onclick="addPhone(${c.customerId})">Add Phone</button>
+              </div>
+            </td>`;
+          tb.appendChild(tr);
+        }
+      }
+
+      loadCustomers();
+    </script>
+    <div class="toast"></div>
+    </div>
+  </body>
+  </html>

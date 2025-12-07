@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-container">
+        <div class="login-card">
+          <div class="login-logo">
+            <img src="/static/img/logo.svg" alt="Inventory Management System">
+          </div>
+          
+          <div class="login-header">
+            <h2>Admin Login</h2>
+            <p class="muted">Use admin / admin123</p>
+          </div>
+          
+          <form onsubmit="event.preventDefault(); login();">
+            <div class="login-form-group">
+              <label for="username">Username</label>
+              <input id="username" type="text" placeholder="Enter your username" value="admin" required>
+            </div>
+            
+            <div class="login-form-group">
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="Enter your password" value="admin123" required>
+            </div>
+            
+            <button type="submit" class="btn login-button">Login</button>
+            
+            <div id="err" class="login-error"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script>
+      async function login() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        const token = btoa(u + ':' + p);
+        const errEl = document.getElementById('err');
+        const loginBtn = document.querySelector('.login-button');
+        
+        // Clear previous error
+        errEl.classList.remove('show');
+        errEl.textContent = '';
+        
+        // Show loading state
+        loginBtn.classList.add('loading');
+        loginBtn.disabled = true;
+        
+        try {
+          const res = await fetch('/api/ping', {
+            method: 'GET',
+            headers: { 'Authorization': 'Basic ' + token }
+          });
+          if (res.ok) {
+            sessionStorage.setItem('auth', token);
+            window.location.href = '/static/dashboard.html';
+          } else {
+            errEl.textContent = 'Invalid credentials. Please try again.';
+            errEl.classList.add('show');
+            showToast('Invalid credentials', 'error');
+          }
+        } catch (e) {
+          errEl.textContent = 'Server unreachable. Please check your connection.';
+          errEl.classList.add('show');
+          showToast('Server unreachable', 'error');
+        } finally {
+          // Remove loading state
+          loginBtn.classList.remove('loading');
+          loginBtn.disabled = false;
+        }
+      }
+    </script>
+  </body>
+  </html>
+
+

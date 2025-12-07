@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="shipmentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0891b2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Truck body -->
+  <rect x="8" y="26" width="32" height="20" fill="url(#shipmentGrad)" rx="2"/>
+  
+  <!-- Truck cabin -->
+  <rect x="40" y="30" width="14" height="16" fill="#0e7490" rx="2"/>
+  
+  <!-- Cabin window -->
+  <rect x="42" y="32" width="10" height="8" fill="#67e8f9"/>
+  
+  <!-- Wheels -->
+  <circle cx="16" cy="48" r="5" fill="#1e293b"/>
+  <circle cx="16" cy="48" r="3" fill="#475569"/>
+  <circle cx="32" cy="48" r="5" fill="#1e293b"/>
+  <circle cx="32" cy="48" r="3" fill="#475569"/>
+  <circle cx="48" cy="48" r="5" fill="#1e293b"/>
+  <circle cx="48" cy="48" r="3" fill="#475569"/>
+  
+  <!-- Cargo lines -->
+  <line x1="14" y1="32" x2="34" y2="32" stroke="#0e7490" stroke-width="1"/>
+  <line x1="14" y1="36" x2="34" y2="36" stroke="#0e7490" stroke-width="1"/>
+  <line x1="14" y1="40" x2="34" y2="40" stroke="#0e7490" stroke-width="1"/>
+  
+  <!-- Speed lines -->
+  <line x1="2" y1="28" x2="6" y2="28" stroke="#94a3b8" stroke-width="2" opacity="0.6"/>
+  <line x1="2" y1="34" x2="5" y2="34" stroke="#94a3b8" stroke-width="2" opacity="0.6"/>
+  <line x1="2" y1="40" x2="4" y2="40" stroke="#94a3b8" stroke-width="2" opacity="0.6"/>
+</svg>

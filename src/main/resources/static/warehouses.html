@@ -1,0 +1,349 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouses</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+    <style>
+      .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      @media (max-width: 1024px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 640px) { .cols-4 { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <script>renderNav()</script>
+    <div class="container">
+      <!-- Page Header with Icon and Breadcrumb -->
+      <div class="page-header">
+        <nav class="breadcrumb">
+          <a href="/static/dashboard.html" class="breadcrumb-link">Dashboard</a>
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-current">Warehouses</span>
+        </nav>
+        <div class="page-title-section">
+          <div class="page-icon">
+            <img src="/static/img/icons/warehouses.svg" alt="Warehouses">
+          </div>
+          <div>
+            <h1 class="page-title">Warehouses</h1>
+            <p class="page-subtitle">Manage warehouse locations and capacity</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="card" style="margin-bottom: var(--space-lg); background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));">
+        <h3 style="margin-bottom: var(--space-md);">Filter Warehouses</h3>
+        <div class="grid cols-4">
+          <div class="form-group">
+            <label for="filterWhCity">City</label>
+            <input id="filterWhCity" type="text" placeholder="e.g., Bengaluru, Mumbai">
+          </div>
+          <div class="form-group">
+            <label for="filterWhState">State</label>
+            <input id="filterWhState" type="text" placeholder="e.g., Karnataka, Maharashtra">
+          </div>
+          <div class="form-group">
+            <label for="filterMinCap">Min Capacity</label>
+            <input id="filterMinCap" type="number" placeholder="0" min="0">
+          </div>
+          <div class="form-group">
+            <label for="filterMaxCap">Max Capacity</label>
+            <input id="filterMaxCap" type="number" placeholder="10000" min="0">
+          </div>
+        </div>
+        <div class="grid cols-4" style="margin-top: var(--space-sm);">
+          <div class="form-group">
+            <label for="filterWhEmail">Email</label>
+            <input id="filterWhEmail" type="text" placeholder="e.g., warehouse@example.com">
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: var(--space-md); grid-column: span 3;">
+            <button class="btn" onclick="filterWarehouses()">Apply Filters</button>
+            <button class="btn secondary" onclick="clearWarehouseFilters()">Clear Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create / Update Form Card -->
+      <div class="card form-card">
+        <h3>Create / Update Warehouse</h3>
+        <div class="form-group">
+          <label for="wid">Warehouse ID (for update only)</label>
+          <input id="wid" placeholder="Leave empty for new warehouse" type="number">
+        </div>
+        
+        <!-- Address Fields Group -->
+        <div style="margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--border);">
+          <h4 style="margin: 0 0 var(--space-md) 0; color: var(--text-secondary); font-size: var(--font-size-base);">Address Information</h4>
+          <div class="form-group">
+            <label for="wstreet">Street Address</label>
+            <input id="wstreet" placeholder="e.g., 500 Industrial Blvd">
+          </div>
+          <div class="grid cols-3">
+            <div class="form-group">
+              <label for="wcity">City</label>
+              <input id="wcity" placeholder="e.g., Chicago">
+            </div>
+            <div class="form-group">
+              <label for="wstate">State</label>
+              <input id="wstate" placeholder="e.g., IL">
+            </div>
+            <div class="form-group">
+              <label for="wzip">ZIP Code</label>
+              <input id="wzip" placeholder="e.g., 60601">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Warehouse Details -->
+        <div style="margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--border);">
+          <h4 style="margin: 0 0 var(--space-md) 0; color: var(--text-secondary); font-size: var(--font-size-base);">Warehouse Details</h4>
+          <div class="grid cols-2">
+            <div class="form-group">
+              <label for="wcapacity" class="required">Capacity (units)</label>
+              <input id="wcapacity" placeholder="e.g., 10000" type="number">
+            </div>
+            <div class="form-group">
+              <label for="wemail">Contact Email</label>
+              <input id="wemail" placeholder="e.g., warehouse@example.com" type="email">
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button class="btn" onclick="createWarehouse()">Create Warehouse</button>
+          <button class="btn secondary" onclick="updateWarehouse()">Update Warehouse</button>
+        </div>
+      </div>
+
+      <!-- Warehouses Table Card -->
+      <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: var(--space-lg);">All Warehouses</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Address</th>
+                <th>Capacity</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <!-- Table rows will be populated by JavaScript -->
+            </tbody>
+          </table>
+          <div id="emptyState" class="table-empty" style="display: none;">
+            <div class="table-empty-icon">🏭</div>
+            <div class="table-empty-text">No warehouses found</div>
+            <div class="table-empty-subtext">Create your first warehouse using the form above</div>
+          </div>
+        </div>
+      </div>
+
+    <script>
+      const token = sessionStorage.getItem('auth');
+      if (!token) { window.location.href = '/static/login.html'; }
+
+      async function loadWarehouses() {
+        const res = await fetch('/api/warehouses', { headers: { 'Authorization': 'Basic ' + token } });
+        const data = await res.json();
+        renderWarehouses(data);
+      }
+
+      function renderWarehouses(data) {
+        const tb = document.getElementById('tbody');
+        const emptyState = document.getElementById('emptyState');
+        tb.innerHTML = '';
+        
+        if (data.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        data.forEach(w => {
+          const tr = document.createElement('tr');
+          
+          // Format address with proper line breaks
+          const addressParts = [];
+          if (w.street) addressParts.push(w.street);
+          if (w.city || w.state || w.zip) {
+            const cityStateZip = [w.city, w.state, w.zip].filter(Boolean).join(', ');
+            if (cityStateZip) addressParts.push(cityStateZip);
+          }
+          const addr = addressParts.length > 0 ? addressParts.join('<br>') : '<span class="text-muted">No address</span>';
+          
+          // Format capacity with units
+          const capacityDisplay = w.capacity ? `<strong>${w.capacity.toLocaleString()}</strong> units` : '<span class="text-muted">N/A</span>';
+          
+          // Format email
+          const emailDisplay = w.email ? w.email : '<span class="text-muted">No email</span>';
+          
+          const esc = str => String(str||'').replaceAll("'", "&#39;");
+          tr.innerHTML = `
+            <td><strong>${w.warehouseId}</strong></td>
+            <td>${addr}</td>
+            <td>${capacityDisplay}</td>
+            <td>${emailDisplay}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-sm secondary" onclick="fill(${w.warehouseId}, '${esc(w.street)}', '${esc(w.city)}', '${esc(w.state)}', '${esc(w.zip)}', ${w.capacity}, '${esc(w.email)}')">Edit</button>
+                <button class="btn btn-sm danger" onclick="confirmDelete(${w.warehouseId})">Delete</button>
+              </div>
+            </td>`;
+          tb.appendChild(tr);
+        });
+      }
+
+      async function createWarehouse() {
+        const capacityInput = document.getElementById('wcapacity');
+        const capacityValue = parseInt(capacityInput.value || '0');
+        
+        if (!capacityValue || capacityValue <= 0) {
+          showToast('Capacity is required and must be greater than 0', 'error');
+          capacityInput.focus();
+          return;
+        }
+        
+        const idVal = Number(document.getElementById('wid').value);
+        const body = {
+          warehouseId: Number.isFinite(idVal) && idVal > 0 ? idVal : null,
+          street: document.getElementById('wstreet').value,
+          city: document.getElementById('wcity').value,
+          state: document.getElementById('wstate').value,
+          zip: document.getElementById('wzip').value,
+          capacity: capacityValue,
+          email: document.getElementById('wemail').value
+        };
+        
+        const res = await fetch('/api/warehouses', { method: 'POST', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { 
+          showToast('Warehouse created successfully','success'); 
+          clearForm();
+          loadWarehouses(); 
+        } else { 
+          showToast('Create failed: ' + (await res.text()), 'error'); 
+        }
+      }
+
+      async function updateWarehouse() {
+        const id = document.getElementById('wid').value;
+        if (!id) {
+          showToast('Please select a warehouse to update', 'warning');
+          return;
+        }
+        
+        const capacityInput = document.getElementById('wcapacity');
+        const capacityValue = parseInt(capacityInput.value || '0');
+        
+        if (!capacityValue || capacityValue <= 0) {
+          showToast('Capacity is required and must be greater than 0', 'error');
+          capacityInput.focus();
+          return;
+        }
+        
+        const body = {
+          street: document.getElementById('wstreet').value,
+          city: document.getElementById('wcity').value,
+          state: document.getElementById('wstate').value,
+          zip: document.getElementById('wzip').value,
+          capacity: capacityValue,
+          email: document.getElementById('wemail').value
+        };
+        
+        const res = await fetch(`/api/warehouses/${id}`, { method: 'PUT', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { 
+          showToast('Warehouse updated successfully','success'); 
+          clearForm();
+          loadWarehouses(); 
+        } else { 
+          showToast('Update failed: ' + (await res.text()), 'error'); 
+        }
+      }
+      
+      function clearForm() {
+        document.getElementById('wid').value = '';
+        document.getElementById('wstreet').value = '';
+        document.getElementById('wcity').value = '';
+        document.getElementById('wstate').value = '';
+        document.getElementById('wzip').value = '';
+        document.getElementById('wcapacity').value = '';
+        document.getElementById('wemail').value = '';
+      }
+
+      async function confirmDelete(id) {
+        if (!confirm('Are you sure you want to delete this warehouse? This action cannot be undone.')) {
+          return;
+        }
+        await del(id);
+      }
+
+      async function del(id) {
+        const res = await fetch(`/api/warehouses/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Basic ' + token } });
+        if (res.status === 204) { showToast('Warehouse deleted','success'); loadWarehouses(); } else { showToast('Delete failed','error'); }
+      }
+
+      function fill(id, street, city, state, zip, capacity, email) {
+        document.getElementById('wid').value = id;
+        document.getElementById('wstreet').value = street || '';
+        document.getElementById('wcity').value = city || '';
+        document.getElementById('wstate').value = state || '';
+        document.getElementById('wzip').value = zip || '';
+        document.getElementById('wcapacity').value = capacity;
+        document.getElementById('wemail').value = email || '';
+      }
+
+      async function filterWarehouses() {
+        const city = document.getElementById('filterWhCity').value.trim();
+        const state = document.getElementById('filterWhState').value.trim();
+        const minCap = document.getElementById('filterMinCap').value;
+        const maxCap = document.getElementById('filterMaxCap').value;
+        const email = document.getElementById('filterWhEmail').value.trim();
+        
+        if (!city && !state && !minCap && !maxCap && !email) {
+          showToast('Please enter at least one filter criteria', 'warning');
+          return;
+        }
+        
+        const params = new URLSearchParams();
+        if (city) params.append('city', city);
+        if (state) params.append('state', state);
+        if (minCap) params.append('minCapacity', minCap);
+        if (maxCap) params.append('maxCapacity', maxCap);
+        if (email) params.append('email', email);
+        
+        try {
+          const res = await fetch(`/api/warehouses/filter?${params.toString()}`, { 
+            headers: { 'Authorization': 'Basic ' + token } 
+          });
+          const data = await res.json();
+          
+          renderWarehouses(data);
+          showToast(`Found ${data.length} warehouse(s)`, 'success');
+        } catch (error) {
+          showToast('Filter failed', 'error');
+          console.error('Filter error:', error);
+        }
+      }
+      
+      function clearWarehouseFilters() {
+        document.getElementById('filterWhCity').value = '';
+        document.getElementById('filterWhState').value = '';
+        document.getElementById('filterMinCap').value = '';
+        document.getElementById('filterMaxCap').value = '';
+        document.getElementById('filterWhEmail').value = '';
+        loadWarehouses();
+        showToast('Filters cleared', 'success');
+      }
+
+      loadWarehouses();
+    </script>
+    <div class="toast"></div>
+    </div>
+  </body>
+</html>

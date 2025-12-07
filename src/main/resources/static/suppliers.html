@@ -1,0 +1,238 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suppliers</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+  </head>
+  <body>
+    <script>renderNav()</script>
+    <div class="container">
+    <!-- Page Header with Icon and Breadcrumb -->
+    <div class="page-header">
+      <div class="breadcrumb">
+        <a href="/static/dashboard.html" class="breadcrumb-link">Dashboard</a>
+        <span class="breadcrumb-separator">›</span>
+        <span class="breadcrumb-current">Suppliers</span>
+      </div>
+      <div class="page-title-section">
+        <div class="page-icon">
+          <img src="/static/img/icons/suppliers.svg" alt="Suppliers Icon">
+        </div>
+        <div>
+          <h2 class="page-title">Suppliers</h2>
+          <p class="page-subtitle">Manage supplier master records</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <h3 style="margin-top:0;">Create / Update Supplier</h3>
+      <div class="grid cols-3">
+        <div class="form-group">
+          <label for="sid">Supplier ID</label>
+          <input id="sid" placeholder="Leave empty for new supplier" type="number">
+        </div>
+        <div class="form-group">
+          <label for="sname" class="required">Name</label>
+          <input id="sname" placeholder="Enter supplier name">
+        </div>
+        <div class="form-group">
+          <label for="semail">Email</label>
+          <input id="semail" placeholder="supplier@example.com" type="email">
+        </div>
+      </div>
+      <div class="grid cols-3">
+        <div class="form-group">
+          <label for="scontact">Contact Person</label>
+          <input id="scontact" placeholder="Enter contact person name">
+        </div>
+        <div></div>
+        <div></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="createSupplier()">Create Supplier</button>
+        <button class="btn secondary" onclick="updateSupplier()">Update Supplier</button>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card" style="margin-bottom: var(--space-lg); background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));">
+      <h3 style="margin-bottom: var(--space-md);">Search Suppliers</h3>
+      <div class="grid cols-3">
+        <div class="form-group">
+          <label for="searchName">Supplier Name</label>
+          <input id="searchName" type="text" placeholder="e.g., TechMart, Global">
+        </div>
+        <div class="form-group">
+          <label for="searchEmail">Email</label>
+          <input id="searchEmail" type="text" placeholder="e.g., contact@example.com">
+        </div>
+        <div class="form-group">
+          <label for="searchContact">Contact Person</label>
+          <input id="searchContact" type="text" placeholder="e.g., Rajesh Kumar">
+        </div>
+      </div>
+      <div style="display: flex; gap: var(--space-md); margin-top: var(--space-md);">
+        <button class="btn" onclick="searchSuppliers()">Search</button>
+        <button class="btn secondary" onclick="clearSearch()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">All Suppliers</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Contact Person</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div id="empty-state" class="table-empty" style="display: none;">
+          <div class="table-empty-icon">📦</div>
+          <div class="table-empty-text">No suppliers found</div>
+          <div class="table-empty-subtext">Create your first supplier using the form above</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = sessionStorage.getItem('auth');
+      if (!token) { window.location.href = '/static/login.html'; }
+
+      async function loadSuppliers() {
+        const res = await fetch('/api/suppliers', { headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' } });
+        const data = await res.json();
+        const tb = document.getElementById('tbody');
+        const emptyState = document.getElementById('empty-state');
+        tb.innerHTML = '';
+        
+        if (data.length === 0) {
+          emptyState.style.display = 'block';
+          tb.parentElement.style.display = 'none';
+        } else {
+          emptyState.style.display = 'none';
+          tb.parentElement.style.display = 'table';
+          data.forEach(s => {
+            const tr = document.createElement('tr');
+            const esc = str => String(str||'').replaceAll("'", "&#39;");
+            tr.innerHTML = `<td>${s.supplierId}</td><td>${s.name}</td><td>${s.email || '-'}</td><td>${s.contactPerson || '-'}</td>
+            <td class="table-actions">
+              <button class="btn secondary btn-sm" onclick="fill(${s.supplierId}, '${esc(s.name)}', '${esc(s.email)}', '${esc(s.contactPerson)}')">Edit</button>
+              <button class="btn danger btn-sm" onclick="confirmDelete(${s.supplierId})">Delete</button>
+            </td>`;
+            tb.appendChild(tr);
+          });
+        }
+      }
+
+      async function createSupplier() {
+        const idVal = Number(document.getElementById('sid').value);
+        const body = {
+          supplierId: Number.isFinite(idVal) && idVal > 0 ? idVal : null,
+          name: document.getElementById('sname').value,
+          email: document.getElementById('semail').value,
+          contactPerson: document.getElementById('scontact').value
+        };
+        const res = await fetch('/api/suppliers', { method: 'POST', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { showToast('Supplier saved','success'); loadSuppliers(); } else { showToast('Create failed: ' + (await res.text()), 'error'); }
+      }
+
+      async function updateSupplier() {
+        const id = document.getElementById('sid').value;
+        if (!id) return;
+        const body = {
+          name: document.getElementById('sname').value,
+          email: document.getElementById('semail').value,
+          contactPerson: document.getElementById('scontact').value
+        };
+        const res = await fetch(`/api/suppliers/${id}`, { method: 'PUT', headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (res.ok) { showToast('Supplier updated','success'); loadSuppliers(); } else { showToast('Update failed: ' + (await res.text()), 'error'); }
+      }
+
+      function confirmDelete(id) {
+        if (confirm('Are you sure you want to delete this supplier? This action cannot be undone.')) {
+          del(id);
+        }
+      }
+
+      async function del(id) {
+        const res = await fetch(`/api/suppliers/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Basic ' + token } });
+        if (res.status === 204) { showToast('Supplier deleted','success'); loadSuppliers(); } else { showToast('Delete failed', 'error'); }
+      }
+
+      function fill(id, name, email, contact) {
+        document.getElementById('sid').value = id;
+        document.getElementById('sname').value = name;
+        document.getElementById('semail').value = email;
+        document.getElementById('scontact').value = contact;
+      }
+
+      async function searchSuppliers() {
+        const name = document.getElementById('searchName').value.trim();
+        const email = document.getElementById('searchEmail').value.trim();
+        const contact = document.getElementById('searchContact').value.trim();
+        
+        if (!name && !email && !contact) {
+          showToast('Please enter at least one search criteria', 'warning');
+          return;
+        }
+        
+        const params = new URLSearchParams();
+        if (name) params.append('name', name);
+        if (email) params.append('email', email);
+        if (contact) params.append('contactPerson', contact);
+        
+        try {
+          const res = await fetch(`/api/suppliers/search?${params.toString()}`, { 
+            headers: { 'Authorization': 'Basic ' + token, 'Content-Type': 'application/json' } 
+          });
+          const data = await res.json();
+          
+          const tb = document.getElementById('tbody');
+          const emptyState = document.getElementById('empty-state');
+          tb.innerHTML = '';
+          
+          if (data.length === 0) {
+            emptyState.style.display = 'block';
+            tb.parentElement.style.display = 'none';
+            showToast('No suppliers found matching your criteria', 'warning');
+          } else {
+            emptyState.style.display = 'none';
+            tb.parentElement.style.display = 'table';
+            data.forEach(s => {
+              const tr = document.createElement('tr');
+              const esc = str => String(str||'').replaceAll("'", "&#39;");
+              tr.innerHTML = `<td>${s.supplierId}</td><td>${s.name}</td><td>${s.email || '-'}</td><td>${s.contactPerson || '-'}</td>
+              <td class="table-actions">
+                <button class="btn secondary btn-sm" onclick="fill(${s.supplierId}, '${esc(s.name)}', '${esc(s.email)}', '${esc(s.contactPerson)}')">Edit</button>
+                <button class="btn danger btn-sm" onclick="confirmDelete(${s.supplierId})">Delete</button>
+              </td>`;
+              tb.appendChild(tr);
+            });
+            showToast(`Found ${data.length} supplier(s)`, 'success');
+          }
+        } catch (error) {
+          showToast('Search failed', 'error');
+          console.error('Search error:', error);
+        }
+      }
+      
+      function clearSearch() {
+        document.getElementById('searchName').value = '';
+        document.getElementById('searchEmail').value = '';
+        document.getElementById('searchContact').value = '';
+        loadSuppliers();
+        showToast('Search cleared', 'success');
+      }
+
+      loadSuppliers();
+    </script>
+    <div class="toast"></div>
+    </div>
+  </body>
+  </html>
+
+

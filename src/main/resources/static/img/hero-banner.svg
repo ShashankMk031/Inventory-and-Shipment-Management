@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 600" width="1920" height="600">
+  <defs>
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e3a8a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Sky background -->
+  <rect width="1920" height="600" fill="url(#skyGradient)"/>
+  
+  <!-- Ground -->
+  <rect y="400" width="1920" height="200" fill="#1e293b"/>
+  
+  <!-- Warehouse building -->
+  <rect x="200" y="200" width="400" height="200" fill="#334155" stroke="#475569" stroke-width="2"/>
+  <polygon points="200,200 400,120 600,200" fill="#475569" stroke="#64748b" stroke-width="2"/>
+  
+  <!-- Warehouse doors -->
+  <rect x="250" y="280" width="80" height="120" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="370" y="280" width="80" height="120" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <line x1="290" y1="280" x2="290" y2="400" stroke="#475569" stroke-width="2"/>
+  <line x1="410" y1="280" x2="410" y2="400" stroke="#475569" stroke-width="2"/>
+  
+  <!-- Windows -->
+  <rect x="220" y="220" width="40" height="40" fill="#3b82f6" opacity="0.6"/>
+  <rect x="280" y="220" width="40" height="40" fill="#3b82f6" opacity="0.6"/>
+  <rect x="500" y="220" width="40" height="40" fill="#3b82f6" opacity="0.6"/>
+  <rect x="560" y="220" width="40" height="40" fill="#3b82f6" opacity="0.6"/>
+  
+  <!-- Shipping containers -->
+  <rect x="700" y="320" width="120" height="80" fill="#ef4444" stroke="#dc2626" stroke-width="2"/>
+  <rect x="840" y="320" width="120" height="80" fill="#3b82f6" stroke="#2563eb" stroke-width="2"/>
+  <rect x="980" y="320" width="120" height="80" fill="#10b981" stroke="#059669" stroke-width="2"/>
+  
+  <!-- Container details -->
+  <line x1="710" y1="330" x2="810" y2="330" stroke="#dc2626" stroke-width="1"/>
+  <line x1="710" y1="390" x2="810" y2="390" stroke="#dc2626" stroke-width="1"/>
+  <line x1="850" y1="330" x2="950" y2="330" stroke="#2563eb" stroke-width="1"/>
+  <line x1="850" y1="390" x2="950" y2="390" stroke="#2563eb" stroke-width="1"/>
+  <line x1="990" y1="330" x2="1090" y2="330" stroke="#059669" stroke-width="1"/>
+  <line x1="990" y1="390" x2="1090" y2="390" stroke="#059669" stroke-width="1"/>
+  
+  <!-- Forklift -->
+  <rect x="1200" y="350" width="60" height="50" fill="#f59e0b"/>
+  <rect x="1210" y="330" width="10" height="30" fill="#d97706"/>
+  <circle cx="1215" cy="400" r="15" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <circle cx="1245" cy="400" r="15" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  
+  <!-- Delivery truck -->
+  <rect x="1400" y="320" width="140" height="80" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="1540" y="340" width="60" height="60" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="1440" cy="400" r="20" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <circle cx="1560" cy="400" r="20" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="1420" y="340" width="40" height="30" fill="#3b82f6" opacity="0.6"/>
+  <rect x="1470" y="340" width="40" height="30" fill="#3b82f6" opacity="0.6"/>
+  
+  <!-- Decorative elements -->
+  <circle cx="1700" cy="100" r="30" fill="#fbbf24" opacity="0.8"/>
+  <circle cx="300" cy="80" r="20" fill="#f1f5f9" opacity="0.3"/>
+  <circle cx="500" cy="60" r="25" fill="#f1f5f9" opacity="0.2"/>
+  <circle cx="1500" cy="90" r="18" fill="#f1f5f9" opacity="0.25"/>
+</svg>

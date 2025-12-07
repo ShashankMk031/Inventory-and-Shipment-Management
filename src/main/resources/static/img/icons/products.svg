@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="productGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Box -->
+  <path d="M 32 12 L 52 22 L 52 42 L 32 52 L 12 42 L 12 22 Z" fill="url(#productGrad)"/>
+  
+  <!-- Box top -->
+  <path d="M 32 12 L 52 22 L 32 32 L 12 22 Z" fill="#34d399"/>
+  
+  <!-- Box left side -->
+  <path d="M 12 22 L 12 42 L 32 52 L 32 32 Z" fill="#047857"/>
+  
+  <!-- Center line -->
+  <line x1="32" y1="12" x2="32" y2="32" stroke="#065f46" stroke-width="2"/>
+  
+  <!-- Tape lines -->
+  <line x1="22" y1="27" x2="22" y2="37" stroke="#fbbf24" stroke-width="2"/>
+  <line x1="42" y1="27" x2="42" y2="37" stroke="#fbbf24" stroke-width="2"/>
+  
+  <!-- Barcode on front -->
+  <g transform="translate(18, 38)">
+    <rect x="0" y="0" width="1" height="8" fill="#f1f5f9"/>
+    <rect x="2" y="0" width="2" height="8" fill="#f1f5f9"/>
+    <rect x="5" y="0" width="1" height="8" fill="#f1f5f9"/>
+    <rect x="7" y="0" width="2" height="8" fill="#f1f5f9"/>
+    <rect x="10" y="0" width="1" height="8" fill="#f1f5f9"/>
+  </g>
+</svg>

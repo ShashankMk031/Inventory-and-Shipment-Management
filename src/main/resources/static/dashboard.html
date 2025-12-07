@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+  </head>
+  <body>
+    <script>renderNav()</script>
+    
+    <!-- Welcome Banner -->
+    <div class="dashboard-welcome-banner">
+      <div class="dashboard-welcome-overlay"></div>
+      <div class="dashboard-welcome-content">
+        <h1 class="dashboard-welcome-title">Welcome, Admin</h1>
+        <p class="dashboard-welcome-subtitle">Manage your inventory and shipments efficiently</p>
+      </div>
+    </div>
+    
+    <div class="container">
+      <!-- Project Description -->
+      <div class="card" style="margin: 24px 0; padding: 24px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));">
+        <h2 style="margin: 0 0 12px 0; font-size: var(--font-size-2xl); color: var(--primary);">📦 About This System</h2>
+        <p style="margin: 0 0 12px 0; line-height: var(--line-height-relaxed); color: var(--text-primary);">
+          This <strong>Inventory and Shipment Management System</strong> is a comprehensive solution designed for academic demonstration. 
+          It provides complete functionality for managing the entire supply chain lifecycle - from supplier relationships and product inventory 
+          to customer orders and shipment tracking.
+        </p>
+        <p style="margin: 0; line-height: var(--line-height-relaxed); color: var(--text-secondary);">
+          Built with <strong>Spring Boot</strong> backend and <strong>MySQL</strong> database, featuring a clean and intuitive interface 
+          for efficient warehouse operations, real-time inventory tracking, and seamless order fulfillment processes.
+        </p>
+      </div>
+      
+      <h2 style="margin: 24px 0 16px 0;">Quick Access</h2>
+      <div class="dashboard-modules grid cols-3">
+        <a class="module-card" href="/static/suppliers.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/suppliers.svg" alt="Suppliers">
+          </div>
+          <h3 class="module-title">Suppliers</h3>
+          <p class="module-description">Manage supplier information and contacts</p>
+        </a>
+        
+        <a class="module-card" href="/static/products.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/products.svg" alt="Products">
+          </div>
+          <h3 class="module-title">Products</h3>
+          <p class="module-description">Track inventory and product details</p>
+        </a>
+        
+        <a class="module-card" href="/static/customers.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/customers.svg" alt="Customers">
+          </div>
+          <h3 class="module-title">Customers</h3>
+          <p class="module-description">Manage customer accounts and addresses</p>
+        </a>
+        
+        <a class="module-card" href="/static/warehouses.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/warehouses.svg" alt="Warehouses">
+          </div>
+          <h3 class="module-title">Warehouses</h3>
+          <p class="module-description">Monitor warehouse locations and capacity</p>
+        </a>
+        
+        <a class="module-card" href="/static/orders.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/orders.svg" alt="Orders">
+          </div>
+          <h3 class="module-title">Orders</h3>
+          <p class="module-description">Process and track customer orders</p>
+        </a>
+        
+        <a class="module-card" href="/static/shipments.html">
+          <div class="module-icon">
+            <img src="/static/img/icons/shipments.svg" alt="Shipments">
+          </div>
+          <h3 class="module-title">Shipments</h3>
+          <p class="module-description">Track shipment status and deliveries</p>
+        </a>
+      </div>
+    </div>
+    <script>
+      const token = sessionStorage.getItem('auth');
+      if (!token) { window.location.href = '/static/login.html'; }
+    </script>
+  </body>
+  </html>
+
+

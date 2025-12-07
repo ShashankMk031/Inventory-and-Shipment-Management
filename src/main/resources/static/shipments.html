@@ -1,0 +1,401 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shipments - Inventory Management</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/ui.js"></script>
+    <style>
+      /* 4-column grid for filters */
+      .cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      
+      /* Responsive: stack on smaller screens */
+      @media (max-width: 1024px) {
+        .cols-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .cols-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>renderNav()</script>
+    <div class="container">
+      <!-- Page Header with Icon and Breadcrumb -->
+      <div class="page-header">
+        <nav class="breadcrumb">
+          <a href="/static/dashboard.html" class="breadcrumb-link">Dashboard</a>
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-current">Shipments</span>
+        </nav>
+        <div class="page-title-section">
+          <div class="page-icon">
+            <img src="/static/img/icons/shipments.svg" alt="Shipments">
+          </div>
+          <div>
+            <h1 class="page-title">Shipments</h1>
+            <p class="page-subtitle">Manage shipment tracking and delivery status</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Shipment Form -->
+      <div class="card form-card">
+        <h3>Create Shipment</h3>
+        <div class="grid cols-3">
+          <div class="form-group">
+            <label for="sorder">Order ID</label>
+            <input id="sorder" placeholder="Enter order ID" type="number">
+          </div>
+          <div class="form-group">
+            <label for="swarehouse">Warehouse ID</label>
+            <input id="swarehouse" placeholder="Enter warehouse ID" type="number">
+          </div>
+          <div class="form-group">
+            <label for="sstatus">Status</label>
+            <select id="sstatus">
+              <option value="Scheduled">Scheduled</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="createShipment()">Create Shipment</button>
+        </div>
+      </div>
+
+      <!-- Combined Filter Section -->
+      <div class="card" style="margin-bottom: var(--space-lg); background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05));">
+        <h3 style="margin-bottom: var(--space-lg);">Filter Shipments</h3>
+        
+        <!-- Filter Type Selection -->
+        <div style="margin-bottom: var(--space-lg); padding: var(--space-md); background: rgba(15, 23, 42, 0.3); border-radius: var(--radius-md);">
+          <label style="display: block; margin-bottom: var(--space-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); font-size: var(--font-size-sm); text-transform: uppercase; letter-spacing: 0.05em;">Filter By Location</label>
+          <div style="display: flex; gap: var(--space-lg);">
+            <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
+              <input type="radio" name="filterType" value="customer" checked onchange="updateFilterType()">
+              <span>📍 Customer Location (Delivery Destination)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
+              <input type="radio" name="filterType" value="warehouse" onchange="updateFilterType()">
+              <span>🏭 Warehouse Location (Shipment Origin)</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Combined Filter Inputs (4 fields in grid) -->
+        <div class="grid cols-4" style="margin-bottom: var(--space-md);">
+          <div class="form-group">
+            <label for="filterCity">City</label>
+            <input id="filterCity" type="text" placeholder="e.g., Bengaluru, Mumbai">
+          </div>
+          <div class="form-group">
+            <label for="filterState">State</label>
+            <input id="filterState" type="text" placeholder="e.g., Karnataka, Maharashtra">
+          </div>
+          <div class="form-group">
+            <label for="filterDate">Shipment Date</label>
+            <input id="filterDate" type="date" placeholder="Select date">
+          </div>
+          <div class="form-group">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="All">All Statuses</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: var(--space-md);">
+          <button class="btn" onclick="applyFilters()">Apply Filters</button>
+          <button class="btn secondary" onclick="clearAllFilters()">Clear All Filters</button>
+        </div>
+        
+        <div id="filterInfo" style="margin-top: var(--space-md); padding: var(--space-sm); background: rgba(59, 130, 246, 0.1); border-left: 3px solid var(--primary); border-radius: var(--radius-sm); display: none;">
+          <small style="color: var(--text-secondary);"></small>
+        </div>
+      </div>
+
+      <!-- Shipments Table -->
+      <div class="card">
+        <h3 style="margin-bottom: var(--space-lg);">All Shipments</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Order</th>
+                <th>Warehouse</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    <script>
+      const token = sessionStorage.getItem('auth');
+      if (!token) { window.location.href = '/static/login.html'; }
+
+      function getStatusBadgeClass(status) {
+        switch(status) {
+          case 'Scheduled': return 'primary';
+          case 'Dispatched': return 'warning';
+          case 'Delivered': return 'success';
+          default: return 'secondary';
+        }
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function renderShipments(data) {
+        const tb = document.getElementById('tbody');
+        tb.innerHTML = '';
+        
+        if (data.length === 0) {
+          tb.innerHTML = `
+            <tr>
+              <td colspan="6" class="table-empty">
+                <div class="table-empty-icon">📦</div>
+                <div class="table-empty-text">No shipments found</div>
+                <div class="table-empty-subtext">Create your first shipment to get started</div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        data.forEach(s => {
+          const tr = document.createElement('tr');
+          const badgeClass = getStatusBadgeClass(s.status);
+          tr.innerHTML = `
+            <td>${s.shipmentId}</td>
+            <td>${s.orderId}</td>
+            <td>${s.warehouseId}</td>
+            <td>${formatDate(s.shipmentDate)}</td>
+            <td><span class="badge ${badgeClass}">${s.status}</span></td>
+            <td>
+              <div class="table-actions">
+                <button class="btn btn-sm" onclick="setStatus(${s.shipmentId}, 'Scheduled')">Scheduled</button>
+                <button class="btn btn-sm warning" onclick="setStatus(${s.shipmentId}, 'Dispatched')">Dispatched</button>
+                <button class="btn btn-sm success" onclick="setStatus(${s.shipmentId}, 'Delivered')">Delivered</button>
+                <button class="btn btn-sm danger" onclick="del(${s.shipmentId})">Delete</button>
+              </div>
+            </td>
+          `;
+          tb.appendChild(tr);
+        });
+      }
+
+      async function loadShipments() {
+        const res = await fetch('/api/shipments', { headers: { 'Authorization': 'Basic ' + token } });
+        renderShipments(await res.json());
+      }
+
+      function updateFilterType() {
+        const filterType = document.querySelector('input[name="filterType"]:checked').value;
+        const filterInfo = document.getElementById('filterInfo');
+        const infoText = filterInfo.querySelector('small');
+        
+        if (filterType === 'customer') {
+          infoText.textContent = '📍 Filtering by customer delivery address - shows where shipments are going TO';
+        } else {
+          infoText.textContent = '🏭 Filtering by warehouse location - shows where shipments are coming FROM';
+        }
+        
+        filterInfo.style.display = 'block';
+      }
+
+      async function applyFilters() {
+        const filterType = document.querySelector('input[name="filterType"]:checked').value;
+        const city = document.getElementById('filterCity').value.trim();
+        const state = document.getElementById('filterState').value.trim();
+        const date = document.getElementById('filterDate').value;
+        const status = document.getElementById('filterStatus').value;
+        
+        // Check if at least one filter is provided
+        if (!city && !state && !date && status === 'All') {
+          showToast('Please enter at least one filter criteria', 'warning');
+          return;
+        }
+        
+        // If date is provided, use date filter endpoint
+        if (date && !city && !state && status === 'All') {
+          try {
+            const res = await fetch(`/api/shipments/by-date?date=${date}`, { 
+              headers: { 'Authorization': 'Basic ' + token } 
+            });
+            const data = await res.json();
+            renderShipments(data);
+            showToast(`Found ${data.length} shipment(s) for ${formatDate(date)}`, 'success');
+            return;
+          } catch (error) {
+            showToast('Failed to filter shipments', 'error');
+            console.error('Filter error:', error);
+            return;
+          }
+        }
+        
+        // If location filters are provided, use location filter endpoint
+        if (city || state) {
+          // Build query parameters
+          const params = new URLSearchParams();
+          if (city) params.append('city', city);
+          if (state) params.append('state', state);
+          if (status && status !== 'All') params.append('status', status);
+          
+          // Choose endpoint based on filter type
+          const endpoint = filterType === 'customer' 
+            ? `/api/shipments/by-customer-location?${params.toString()}`
+            : `/api/shipments/by-warehouse-location?${params.toString()}`;
+          
+          try {
+            const res = await fetch(endpoint, { headers: { 'Authorization': 'Basic ' + token } });
+            let data = await res.json();
+            
+            // If date is also provided, filter the results by date on client side
+            if (date) {
+              data = data.filter(s => s.shipmentDate === date);
+            }
+            
+            renderShipments(data);
+            
+            const locationType = filterType === 'customer' ? 'customer location' : 'warehouse location';
+            const locationStr = [city, state].filter(Boolean).join(', ');
+            const dateStr = date ? ` on ${formatDate(date)}` : '';
+            const statusStr = status !== 'All' ? ` with status "${status}"` : '';
+            
+            showToast(`Found ${data.length} shipment(s) for ${locationType}: ${locationStr}${dateStr}${statusStr}`, 'success');
+          } catch (error) {
+            showToast('Failed to filter shipments', 'error');
+            console.error('Filter error:', error);
+          }
+        } else if (status !== 'All') {
+          // Only status filter is provided
+          try {
+            const res = await fetch('/api/shipments', { headers: { 'Authorization': 'Basic ' + token } });
+            let data = await res.json();
+            
+            // Filter by status and optionally by date
+            data = data.filter(s => {
+              const statusMatch = s.status === status;
+              const dateMatch = !date || s.shipmentDate === date;
+              return statusMatch && dateMatch;
+            });
+            
+            renderShipments(data);
+            const dateStr = date ? ` on ${formatDate(date)}` : '';
+            showToast(`Found ${data.length} shipment(s) with status "${status}"${dateStr}`, 'success');
+          } catch (error) {
+            showToast('Failed to filter shipments', 'error');
+            console.error('Filter error:', error);
+          }
+        }
+      }
+
+      function clearAllFilters() {
+        document.getElementById('filterCity').value = '';
+        document.getElementById('filterState').value = '';
+        document.getElementById('filterDate').value = '';
+        document.getElementById('filterStatus').value = 'All';
+        document.getElementById('filterInfo').style.display = 'none';
+        loadShipments();
+        showToast('All filters cleared', 'success');
+      }
+      
+      // Initialize filter type info on page load
+      updateFilterType();
+
+      async function createShipment() {
+        const orderId = parseInt(document.getElementById('sorder').value || '0');
+        const warehouseId = parseInt(document.getElementById('swarehouse').value || '0');
+        const status = document.getElementById('sstatus').value;
+        
+        if (!orderId || !warehouseId) {
+          showToast('Please enter Order ID and Warehouse ID', 'error');
+          return;
+        }
+        
+        const body = { orderId, warehouseId, status };
+        const res = await fetch('/api/shipments', { 
+          method: 'POST', 
+          headers: { 
+            'Authorization': 'Basic ' + token, 
+            'Content-Type': 'application/json' 
+          }, 
+          body: JSON.stringify(body) 
+        });
+        
+        if (res.ok) { 
+          showToast('Shipment created successfully', 'success'); 
+          document.getElementById('sorder').value = '';
+          document.getElementById('swarehouse').value = '';
+          document.getElementById('sstatus').value = 'Scheduled';
+          loadShipments(); 
+        } else { 
+          showToast('Failed to create shipment', 'error'); 
+        }
+      }
+
+      async function setStatus(id, status) {
+        const res = await fetch(`/api/shipments/${id}/status`, { 
+          method: 'PATCH', 
+          headers: { 
+            'Authorization': 'Basic ' + token, 
+            'Content-Type': 'application/json' 
+          }, 
+          body: JSON.stringify({ status }) 
+        });
+        
+        if (res.status === 204) { 
+          showToast(`Status updated to ${status}`, 'success'); 
+          loadShipments(); 
+        } else { 
+          showToast('Failed to update status', 'error'); 
+        }
+      }
+
+      async function del(id) {
+        if (!confirm('Are you sure you want to delete this shipment?')) {
+          return;
+        }
+        
+        const res = await fetch(`/api/shipments/${id}`, { 
+          method: 'DELETE', 
+          headers: { 'Authorization': 'Basic ' + token } 
+        });
+        
+        if (res.status === 204) { 
+          showToast('Shipment deleted successfully', 'success'); 
+          loadShipments(); 
+        } else { 
+          showToast('Failed to delete shipment', 'error'); 
+        }
+      }
+
+      loadShipments();
+    </script>
+    <div class=\"toast\"></div>\n    </div>
+  </body>
+  </html>
+
+
+
